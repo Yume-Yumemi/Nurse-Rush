@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nurse Rush - A Danganronpa-Inspired Medical Mystery Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-pink: #ff85c1;
+            --dark-pink: #ff6fb3;
+            --light-pink: #ffcce5;
+            --primary-purple: #c8a2e0;
+            --dark-purple: #9b7dc4;
+            --light-purple: #e0c7f0;
+            --pale-purple: #f0e6ff;
+            --dark-bg: #f5f0f9;
+            --card-bg: #faf7ff;
+            --text-light: #3d3d3d;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Arial Rounded MT Bold', cursive, sans-serif;
+            background: linear-gradient(135deg, #f5f0f9 0%, #ffe6f5 100%);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 50%, rgba(255, 105, 180, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(157, 78, 221, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        header {
+            background: linear-gradient(135deg, #c8a2e0 0%, #ff85c1 100%);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 4px solid #ff85c1;
+            box-shadow: 0 8px 32px rgba(255, 133, 193, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::after {
+            content: '💊 💉 🩹';
+            position: absolute;
+            font-size: 3rem;
+            opacity: 0.1;
+            animation: float 6s ease-in-out infinite;
+            right: 2rem;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+            text-shadow: 2px 2px 4px rgba(155, 125, 196, 0.3);
+            letter-spacing: 2px;
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            color: var(--pale-purple);
+            font-style: italic;
+        }
+
+        nav {
+            background: var(--card-bg);
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #c8a2e0;
+        }
+
+        nav a {
+            color: #ff6fb3;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        nav a:hover {
+            background: #ff85c1;
+            color: #ffffff;
+            transform: scale(1.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        section {
+            margin: 3rem 0;
+            padding: 2rem;
+            background: #ffffff;
+            border-radius: 15px;
+            border: 2px solid var(--primary-purple);
+            box-shadow: 0 8px 32px rgba(157, 78, 221, 0.3);
+            position: relative;
+        }
+
+        section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255, 105, 180, 0.05) 50%, transparent 100%);
+            border-radius: 15px;
+            pointer-events: none;
+        }
+
+        section > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        h2 {
+            color: var(--primary-pink);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            text-shadow: none;
+            border-bottom: 3px dashed var(--light-purple);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 {
+            color: #9b7dc4;
+            font-size: 1.5rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        p {
+            margin-bottom: 1rem;
+            color: #4a4a4a;
+        }
+
+        .hero {
+            text-align: center;
+            background: linear-gradient(135deg, var(--dark-purple) 0%, var(--card-bg) 100%);
+                background: #ffffff;
+                border: 2px solid #c8a2e0;
+                box-shadow: 0 8px 32px rgba(200, 162, 224, 0.2);
+
+          background: linear-gradient(135deg, #e0c7f0 0%, #ffffff 100%);
+          border: 3px solid #ff85c1;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            color: #7a4fa6;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.3) 0%, rgba(255, 105, 180, 0.2) 100%);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid var(--light-purple);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+              background: linear-gradient(135deg, rgba(200, 162, 224, 0.4) 0%, rgba(255, 204, 229, 0.3) 100%);
+              border: 2px solid #ffcce5;
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(255, 182, 217, 0.3) 0%, transparent 70%);
+            transition: all 0.5s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: #ff85c1;
+            box-shadow: 0 12px 24px rgba(255, 133, 193, 0.3);
+        }
+
+        .card:hover::before {
+            right: 0;
+            top: 0;
+        }
+
+        .card h3 {
+            margin-top: 0;
+            font-size: 1.3rem;
+        }
+
+        .character-section {
+            background: linear-gradient(135deg, rgba(255, 105, 180, 0.2) 0%, rgba(157, 78, 221, 0.2) 100%);
+            padding: 2rem;
+            border-left: 5px solid var(--primary-pink);
+        }
+
+        .character-box {
+            background: var(--dark-bg);
+            padding: 1.5rem;
+            margin: 1rem 0;
+            border-radius: 10px;
+            border: 2px dashed var(--light-pink);
+        }
+
+        .character-box h4 {
+            color: #ff6fb3;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .treatment-methods {
+                background: #f5f0f9;
+                border: 2px dashed #ffcce5;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .method-card {
+            background: linear-gradient(135deg, var(--dark-purple) 0%, rgba(157, 78, 221, 0.5) 100%);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid var(--light-purple);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .method-card:hover {
+            transform: scale(1.05);
+            border-color: #ff85c1;
+            background: linear-gradient(135deg, #ff6fb3 0%, rgba(255, 133, 193, 0.5) 100%);
+        }
+
+        .method-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .method-card h4 {
+              background: linear-gradient(135deg, #c8a2e0 0%, rgba(200, 162, 224, 0.5) 100%);
+              border: 2px solid #e0c7f0;
+        }
+
+        .patients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .patient-card {
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.4) 0%, rgba(255, 105, 180, 0.3) 100%);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 2px solid var(--light-pink);
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+                background: linear-gradient(135deg, rgba(224, 199, 240, 0.6) 0%, rgba(255, 204, 229, 0.5) 100%);
+                border: 2px solid #c8a2e0;
+            box-shadow: 0 12px 24px rgba(255, 133, 193, 0.2);
+        }
+
+        .patient-name {
+            color: #ff6fb3;
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .patient-status {
+            color: #9b7dc4;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+
+        .rooms-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .room-card {
+            background: linear-gradient(135deg, rgba(255, 204, 229, 0.4) 0%, rgba(224, 199, 240, 0.3) 100%);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 3px dashed #c8a2e0;
+        }
+
+        .room-title {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .room-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(-50%);
+            }
+            50% {
+                transform: translateY(-60%);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        footer {
+            background: var(--dark-purple);
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 4px solid var(--primary-pink);
+            color: #9b7dc4;
+        }
+
+        .disclaimer {
+            background: rgba(255, 133, 193, 0.15);
+            border-left: 4px solid #ff85c1;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 5px;
+            font-style: italic;
+            color: #ff85c1;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            nav {
+                gap: 1rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            section {
+                padding: 1.5rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>💉 NURSE RUSH 💉</h1>
+        <p class="tagline">Where Care Meets Chaos...</p>
+    </header>
+
+    <nav>
+        <a href="#overview">Overview</a>
+        <a href="#character">Character</a>
+        <a href="#gameplay">Gameplay</a>
+        <a href="#patients">Patients</a>
+        <a href="#rooms">Locations</a>
+    </nav>
+
+    <div class="container">
+        <!-- Hero Section -->
+        <section class="hero" id="overview">
+            <h2>Welcome to Nurse Rush</h2>
+            <p>
+                  background: linear-gradient(135deg, rgba(255, 204, 229, 0.4) 0%, rgba(224, 199, 240, 0.3) 100%);
+                  border-left: 5px solid #ff85c1;
+            </p>
+        </section>
+
+        <!-- Overview Section -->
+        <section>
+            <h2>📋 Game Overview</h2>
+            <p>
+                In <strong>Nurse Rush</strong>, you are tasked with the critical responsibility of identifying and treating 
+                students afflicted with the mysterious "Despair Disease." This contagious condition transforms caring students 
+                into violent threats—unless you act quickly.
+            </p>
+            <div class="game-grid">
+                <div class="card">
+                    <h3>🔍 Diagnose</h3>
+                    <p>Identify which students have caught the Despair Disease before it spreads.</p>
+                </div>
+                <div class="card">
+                    <h3>💊 Treat</h3>
+                    <p>Use therapy, medicine, and surgery to cure afflicted students and restore hope.</p>
+                </div>
+                <div class="card">
+                    <h3>🔒 Quarantine</h3>
+                    <p>When despair runs deep, isolate patients to prevent them from hurting you or others.</p>
+                </div>
+                <div class="card">
+                    <h3>⏰ Race Against Time</h3>
+                    <p>Forget a student and they may turn violent—forcing you to lock them away until recovery.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Character Section -->
+        <section id="character">
+            <h2>👩‍⚕️ Meet Mikan Tsumiki - Your Heroine</h2>
+            <div class="character-section">
+                <p>
+                    <strong>Mikan Tsumiki</strong> is the protagonist and school nurse at the heart of this medical mystery. 
+                    On the surface, she's a timid, perpetually nervous girl with severe stuttering and crippling self-esteem issues. 
+                    She apologizes for simply existing and is notorious for her clumsy accidents that leave her in embarrassing situations.
+                </p>
+                <div class="character-box">
+                    <h4>🩹 Her Secret Strength</h4>
+                    <p>
+                        Despite her fragile appearance, Mikan is a <strong>medical prodigy</strong>. She is fearless when it comes to 
+                        blood, organs, and disease. In the clinical setting, her power flourishes—sick people are entirely dependent on her care, 
+                        giving her a rare sense of control and importance she cannot find in her everyday life.
+                    </p>
+                </div>
+                <div class="character-box">
+                    <h4>💔 Her Burden</h4>
+                    <p>
+                        Now, faced with the Despair Disease, Mikan must navigate her own inner turmoil while racing to save her students. 
+                        Her knowledge is their only hope. Can she overcome her self-doubt long enough to become the hero they need?
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Gameplay Section -->
+        <section id="gameplay">
+            <h2>🎮 Treatment Methods</h2>
+            <p>
+                You have three distinct approaches to treating the Despair Disease. Each method is crucial for different situations 
+                and patient conditions.
+            </p>
+            <div class="treatment-methods">
+                <div class="method-card">
+                    <div class="method-icon">💭</div>
+                    <h4>Therapy</h4>
+                    <p>Talk through their despair and help rebuild hope in their hearts.</p>
+                </div>
+                <div class="method-card">
+                    <div class="method-icon">💊</div>
+                    <h4>Medicine</h4>
+                    <p>Administer pharmaceutical treatments to combat the disease's progression.</p>
+                </div>
+                <div class="method-card">
+                    <div class="method-icon">🔪</div>
+                    <h4>Surgery</h4>
+                    <p>In severe cases, surgical intervention becomes necessary to save the patient.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rooms/Locations Section -->
+        <section id="rooms">
+            <h2>🏥 Your Workspace</h2>
+            <p>As the nurse, you'll navigate between two critical locations:</p>
+            <div class="rooms-section">
+                <div class="room-card">
+                    <div class="room-icon">📋</div>
+                    <div class="room-title">The Office</div>
+                    <p>
+                        Your command center. Here you document patient conditions, track the spread of disease, 
+                        and plan your treatment strategies. Organization is key to preventing chaos.
+                    </p>
+                </div>
+                <div class="room-card">
+                    <div class="room-icon">🛏️</div>
+                    <div class="room-title">The Bed Chambers</div>
+                    <p>
+                        Where patients are held during treatment. From therapy sessions to critical surgeries, 
+                        this is where lives are saved—or where despair claims another victim.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Patients Section -->
+        <section id="patients">
+            <h2>👥 The Afflicted Students</h2>
+            <p>
+                Three students fall under your care. Each carries their own struggle, their own despair. 
+                Each represents a life you must fight to save.
+            </p>
+            <div class="patients-grid">
+                <div class="patient-card">
+                    <div class="patient-name">💪 Akane</div>
+                    <div class="patient-status">The Fighter</div>
+                    <p>A strong-willed student whose despair manifests as explosive fury.</p>
+                </div>
+                <div class="patient-card">
+                    <div class="patient-name">🎵 Ibuki</div>
+                    <div class="patient-status">The Musician</div>
+                    <p>A creative soul whose despair silences their once-vibrant voice.</p>
+                </div>
+                <div class="patient-card">
+                    <div class="patient-name">🩵 Hiyoko</div>
+                    <div class="patient-status">The Dancer</div>
+                    <p>An artistic student whose despair twists their grace into menace.</p>
+                </div>
+            </div>
+            <div class="disclaimer">
+                ⚠️ <strong>Warning:</strong> Neglecting any patient is dangerous. If you forget them or fail to treat them properly, 
+                the Despair Disease will consume them. Desperate and cornered, they may turn violent—forcing you to imprison them in quarantine 
+                until their condition stabilizes. Choose wisely. Treat quickly. Hope is fleeting.
+            </div>
+        </section>
+    </div>
+
+    <footer>
+        <p>🎮 <strong>Nurse Rush</strong> - A Medical Mystery Game Inspired by Danganronpa</p>
+        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Yami Kawaii Edition | Where Cute Meets Chaos 💖💜</p>
+    </footer>
+          background: #c8a2e0;
+          border-top: 4px solid #ff85c1;
+          color: #ffffff;
